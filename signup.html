@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — StockFlow AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    body { min-height: 100vh; display: flex; align-items: stretch; overflow-x: hidden; }
+
+    /* ── LEFT PANEL (colorful gradient) ── */
+    .auth-left {
+      width: 460px;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #1A56FF 0%, #4E1BFF 40%, #7C3AED 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 48px 52px;
+    }
+    .left-mesh {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 20% 30%, rgba(255,255,255,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 80% 70%, rgba(0,0,0,0.15) 0%, transparent 60%);
+      animation: gradientFlow 8s ease-in-out infinite;
+      background-size: 300% 300%;
+    }
+    .left-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    /* Cartoon shapes */
+    .ls1 { position:absolute; width:200px; height:200px; background:rgba(255,255,255,0.07); border-radius:40% 60% 70% 30%/40% 50% 60% 50%; top:-60px;right:-60px; animation:blob 12s ease-in-out infinite, float 9s ease-in-out infinite; }
+    .ls2 { position:absolute; width:120px; height:120px; background:rgba(255,255,255,0.05); border-radius:60% 40% 30% 70%/60% 30% 70% 40%; bottom:80px;left:-30px; animation:blob 10s ease-in-out infinite 4s, floatReverse 7s ease-in-out infinite 2s; }
+    .ls3 { position:absolute; width:60px; height:60px; background:rgba(255,255,255,0.08); border-radius:50%; bottom:160px;right:80px; animation:float 6s ease-in-out infinite 1s; }
+
+    .left-content { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; }
+
+    .left-logo { display:flex; align-items:center; gap:12px; margin-bottom:52px; text-decoration:none; }
+    .left-logo-mark { width:44px;height:44px; background:rgba(255,255,255,0.2); backdrop-filter:blur(10px); border-radius:14px; display:flex; align-items:center; justify-content:center; font-family:var(--ff-head); font-weight:900; font-size:20px; color:white; border:1.5px solid rgba(255,255,255,0.25); transition:transform 0.3s var(--ease-spring); }
+    .left-logo:hover .left-logo-mark { transform:rotate(-8deg) scale(1.1); }
+    .left-logo-text { font-family:var(--ff-head); font-size:20px; font-weight:900; color:white; }
+
+    .left-main { flex:1; display:flex; flex-direction:column; justify-content:center; }
+    .left-main h2 { font-family:var(--ff-head); font-size:36px; font-weight:900; color:white; line-height:1.15; margin-bottom:16px; letter-spacing:-1px; }
+    .left-main p { font-size:15px; color:rgba(255,255,255,0.7); line-height:1.65; max-width:320px; margin-bottom:32px; }
+
+    /* Feature checkmarks */
+    .left-checks { display:flex; flex-direction:column; gap:10px; }
+    .left-check { display:flex; align-items:center; gap:10px; font-size:14px; color:rgba(255,255,255,0.85); font-weight:500; }
+    .check-circle { width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.2); border:1.5px solid rgba(255,255,255,0.3); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:white; flex-shrink:0; }
+
+    /* Animated "users joined" counter */
+    .join-counter {
+      margin-top:40px;
+      background:rgba(255,255,255,0.1);
+      border:1px solid rgba(255,255,255,0.18);
+      border-radius:var(--r-lg);
+      padding:16px 20px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+    .join-avatars { display:flex; }
+    .join-avatar { width:32px; height:32px; border-radius:50%; border:2px solid rgba(255,255,255,0.6); margin-left:-8px; background:linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.15)); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white; }
+    .join-avatar:first-child { margin-left:0; }
+    .join-text { font-size:13px; color:rgba(255,255,255,0.75); font-weight:500; }
+    .join-text strong { color:white; font-weight:800; }
+
+    /* ── RIGHT PANEL ── */
+    .auth-right {
+      flex:1;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:48px 40px 60px;
+      background:white;
+      overflow-y:auto;
+      position:relative;
+    }
+    .auth-right::before {
+      content:'';
+      position:fixed;
+      inset:0;
+      background-image:radial-gradient(circle, rgba(26,86,255,0.025) 1px, transparent 1px);
+      background-size:24px 24px;
+      pointer-events:none;
+    }
+    .form-wrap { width:100%; max-width:440px; position:relative; z-index:1; padding-top:8px; }
+
+    .back-link { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text-3); text-decoration:none; font-weight:600; margin-bottom:28px; transition:all 0.2s; }
+    .back-link:hover { color:var(--brand); transform:translateX(-3px); }
+
+    .form-title { font-family:var(--ff-head); font-size:28px; font-weight:900; color:var(--text); margin-bottom:6px; letter-spacing:-0.5px; }
+    .form-subtitle { font-size:14px; color:var(--text-3); margin-bottom:28px; }
+
+    /* Role selector */
+    .role-selector { margin-bottom:24px; }
+    .role-label { font-size:13px; font-weight:700; color:var(--text); margin-bottom:12px; display:block; }
+    .role-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .role-card {
+      border:2px solid var(--border);
+      border-radius:var(--r-lg);
+      padding:16px 14px;
+      cursor:pointer;
+      transition:all 0.25s var(--ease-spring);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .role-card::before {
+      content:'';
+      position:absolute;
+      inset:0;
+      background:linear-gradient(135deg, var(--brand-light), transparent);
+      opacity:0;
+      transition:opacity 0.25s;
+    }
+    .role-card:hover { border-color:var(--brand); transform:translateY(-2px); box-shadow:var(--shadow-sm); }
+    .role-card:hover::before { opacity:1; }
+    .role-card.selected { border-color:var(--brand); background:var(--brand-light); box-shadow:0 0 0 4px var(--brand-glow); }
+    .role-card.selected .role-check-mark { display:flex; }
+    .role-emoji { font-size:26px; margin-bottom:8px; position:relative; z-index:1; display:block; transition:transform 0.3s var(--ease-spring); }
+    .role-card:hover .role-emoji { transform:scale(1.15) rotate(-5deg); }
+    .role-card.selected .role-emoji { animation:wiggle 0.5s ease-in-out; }
+    .role-name { font-size:13px; font-weight:800; color:var(--text); position:relative; z-index:1; }
+    .role-desc-short { font-size:11px; color:var(--text-3); margin-top:3px; position:relative; z-index:1; }
+    .role-check-mark { display:none; position:absolute; top:8px; right:8px; width:18px; height:18px; border-radius:50%; background:var(--brand); align-items:center; justify-content:center; font-size:10px; color:white; font-weight:900; }
+
+    /* Conditional field */
+    .conditional-field { overflow:hidden; transition:max-height 0.4s var(--ease-out), opacity 0.3s; }
+    .conditional-field.hidden { max-height:0 !important; opacity:0; pointer-events:none; }
+
+    /* Input group */
+    .input-group { position:relative; }
+    .input-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:15px; pointer-events:none; transition:transform 0.2s var(--ease-spring); }
+    .input-group:focus-within .input-icon { transform:translateY(-50%) scale(1.15) rotate(-5deg); }
+    .input-group .form-control { padding-left:42px; }
+    .input-eye { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:15px; color:var(--text-3); padding:4px; transition:color 0.2s; }
+    .input-eye:hover { color:var(--brand); }
+
+    /* Password strength */
+    .strength-wrap { margin-top:8px; }
+    .strength-bars { display:flex; gap:4px; }
+    .strength-bar { flex:1; height:3px; border-radius:2px; background:var(--border); transition:background 0.4s; }
+    .strength-text { font-size:11px; font-weight:600; margin-top:5px; color:var(--text-3); height:14px; transition:all 0.3s; }
+
+    /* Terms checkbox */
+    .terms-wrap { display:flex; align-items:flex-start; gap:10px; margin-bottom:20px; }
+    .terms-wrap input { width:16px; height:16px; accent-color:var(--brand); cursor:pointer; margin-top:2px; flex-shrink:0; }
+    .terms-wrap label { font-size:13px; color:var(--text-2); line-height:1.5; cursor:pointer; }
+    .terms-wrap a { color:var(--brand); text-decoration:none; font-weight:600; }
+
+    /* Error */
+    .error-msg { display:none; background:var(--danger-bg); border:1.5px solid rgba(255,59,92,0.25); border-radius:var(--r-sm); padding:12px 16px; font-size:13px; font-weight:600; color:#C0143C; margin-bottom:16px; animation:popIn 0.3s var(--ease-spring); }
+    .error-msg.show { display:flex; align-items:center; gap:8px; }
+
+    /* Submit */
+    .submit-btn {
+      width:100%; padding:15px; background:linear-gradient(135deg, var(--brand), var(--violet));
+      color:white; border:none; border-radius:var(--r-sm); font-family:var(--ff-body); font-size:16px; font-weight:800;
+      cursor:pointer; transition:all 0.3s var(--ease-spring); position:relative; overflow:hidden;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .submit-btn:hover { transform:translateY(-3px); box-shadow:0 12px 36px rgba(26,86,255,0.40); }
+    .submit-btn:active { transform:translateY(-1px); }
+    .submit-btn:disabled { opacity:0.65; cursor:not-allowed; transform:none; box-shadow:none; }
+    .submit-btn .btn-spinner { width:18px; height:18px; border:2.5px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+    .submit-btn.loading .btn-spinner { display:block; }
+    .submit-btn.loading .btn-text { display:none; }
+
+    .switch-link { text-align:center; font-size:14px; color:var(--text-2); margin-top:20px; }
+    .switch-link a { color:var(--brand); font-weight:700; text-decoration:none; }
+
+    /* Step indicator (mini) */
+    .step-indicator { display:flex; gap:6px; margin-bottom:24px; align-items:center; }
+    .step-dot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:all 0.3s var(--ease-spring); }
+    .step-dot.active { width:24px; background:var(--brand); border-radius:4px; }
+    .step-dot.done { background:var(--success); }
+
+    @media (max-width:768px) {
+      .auth-left { display:none; }
+      .auth-right { padding:32px 24px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="auth-left">
+  <div class="left-mesh"></div>
+  <div class="left-dots"></div>
+  <div class="ls1"></div>
+  <div class="ls2"></div>
+  <div class="ls3"></div>
+  <div class="left-content">
+    <a href="index.html" class="left-logo">
+      <div class="left-logo-mark">S</div>
+      <div class="left-logo-text">StockFlow AI</div>
+    </a>
+    <div class="left-main">
+      <h2>Join the smarter way to manage inventory</h2>
+      <p>Set up your account in 60 seconds. No credit card required. Cancel any time.</p>
+      <div class="left-checks">
+        <div class="left-check"><div class="check-circle">✓</div>Free forever for small teams</div>
+        <div class="left-check"><div class="check-circle">✓</div>Real-time inventory tracking</div>
+        <div class="left-check"><div class="check-circle">✓</div>Multi-warehouse support</div>
+        <div class="left-check"><div class="check-circle">✓</div>Smart low-stock alerts</div>
+        <div class="left-check"><div class="check-circle">✓</div>Excel export & analytics</div>
+      </div>
+      <div class="join-counter">
+        <div class="join-avatars">
+          <div class="join-avatar">A</div>
+          <div class="join-avatar">P</div>
+          <div class="join-avatar">R</div>
+          <div class="join-avatar">+</div>
+        </div>
+        <div class="join-text"><strong>500+</strong> warehouse teams already using StockFlow AI</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="auth-right">
+  <div class="form-wrap" id="form-wrap">
+    <a href="index.html" class="back-link">← Back to home</a>
+
+    <div class="step-indicator" id="step-dots">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+
+    <div class="form-title">Create your account</div>
+    <div class="form-subtitle">Get started with StockFlow AI for free</div>
+
+    <div class="error-msg" id="error-msg"><span>⚠️</span><span id="error-text"></span></div>
+
+    <!-- ROLE SELECTOR -->
+    <div class="role-selector">
+      <span class="role-label">I am a... <span style="color:var(--danger)">*</span></span>
+      <div class="role-cards">
+        <div class="role-card selected" id="role-manager" onclick="setRole('manager')">
+          <div class="role-check-mark">✓</div>
+          <span class="role-emoji">🏭</span>
+          <div class="role-name">Warehouse Manager</div>
+          <div class="role-desc-short">Entry & operations</div>
+        </div>
+        <div class="role-card" id="role-stakeholder" onclick="setRole('stakeholder')">
+          <div class="role-check-mark"></div>
+          <span class="role-emoji">📊</span>
+          <div class="role-name">Company Stakeholder</div>
+          <div class="role-desc-short">Tracking & reports</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL NAME -->
+    <div class="form-group">
+      <label class="form-label">Full Name <span>*</span></label>
+      <div class="input-group">
+        <span class="input-icon">👤</span>
+        <input type="text" class="form-control" id="name" placeholder="Arjun Sharma" autocomplete="name" />
+      </div>
+    </div>
+
+    <!-- WAREHOUSE NAME (manager only) -->
+    <div class="form-group conditional-field" id="warehouse-field" style="max-height:90px;">
+      <label class="form-label">Warehouse Name</label>
+      <div class="input-group">
+        <span class="input-icon">🏭</span>
+        <input type="text" class="form-control" id="warehouse" placeholder="e.g. Chennai Central Hub" />
+      </div>
+    </div>
+
+    <!-- COMPANY NAME (stakeholder only) -->
+    <div class="form-group conditional-field hidden" id="company-field" style="max-height:90px;">
+      <label class="form-label">Company Name</label>
+      <div class="input-group">
+        <span class="input-icon">🏢</span>
+        <input type="text" class="form-control" id="company" placeholder="e.g. TechVentures India" />
+      </div>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="form-group">
+      <label class="form-label">Email Address <span>*</span></label>
+      <div class="input-group">
+        <span class="input-icon">✉️</span>
+        <input type="email" class="form-control" id="email" placeholder="you@company.com" autocomplete="email" />
+      </div>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="form-group">
+      <label class="form-label">Password <span>*</span></label>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input type="password" class="form-control" id="password" placeholder="Min. 6 characters" autocomplete="new-password" id="password" />
+        <button class="input-eye" id="eye-btn" type="button">👁️</button>
+      </div>
+      <div class="strength-wrap">
+        <div class="strength-bars">
+          <div class="strength-bar" id="sb1"></div>
+          <div class="strength-bar" id="sb2"></div>
+          <div class="strength-bar" id="sb3"></div>
+          <div class="strength-bar" id="sb4"></div>
+        </div>
+        <div class="strength-text" id="strength-text"></div>
+      </div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="terms-wrap">
+      <input type="checkbox" id="terms" />
+      <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand StockFlow AI is a demo platform.</label>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" type="button">
+      <div class="btn-spinner"></div>
+      <span class="btn-text">Create Account →</span>
+    </button>
+
+    <div class="switch-link">
+      Already have an account? <a href="login.html">Sign in →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedRole = 'manager';
+
+  function setRole(role) {
+    selectedRole = role;
+    document.getElementById('role-manager').classList.toggle('selected', role === 'manager');
+    document.getElementById('role-stakeholder').classList.toggle('selected', role === 'stakeholder');
+    // Show/hide conditional fields
+    const wf = document.getElementById('warehouse-field');
+    const cf = document.getElementById('company-field');
+    if (role === 'manager') {
+      wf.classList.remove('hidden'); cf.classList.add('hidden');
+    } else {
+      cf.classList.remove('hidden'); wf.classList.add('hidden');
+    }
+    // Update step dots for feedback
+    document.getElementById('dot-1').classList.add('done');
+    document.getElementById('dot-2').classList.add('active');
+  }
+
+  /* ── PASSWORD STRENGTH ── */
+  document.getElementById('password').addEventListener('input', function() {
+    const val = this.value;
+    const bars = [document.getElementById('sb1'), document.getElementById('sb2'), document.getElementById('sb3'), document.getElementById('sb4')];
+    const txt = document.getElementById('strength-text');
+    bars.forEach(b => b.className = 'strength-bar');
+
+    if (val.length === 0) { txt.textContent = ''; return; }
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val) || /[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+    const classes = ['', 'active-weak', 'active-medium', 'active-strong', 'active-strong'];
+    const colors  = ['', 'var(--danger)', 'var(--warn)', 'var(--success)', 'var(--success)'];
+
+    for (let i = 0; i < score; i++) bars[i].className = 'strength-bar ' + classes[score];
+    txt.textContent = labels[score];
+    txt.style.color = colors[score];
+
+    if (score >= 2) {
+      document.getElementById('dot-2').classList.add('done');
+      document.getElementById('dot-3').classList.add('active');
+    }
+  });
+
+  /* ── SHOW/HIDE PASSWORD ── */
+  const pwdEl = document.getElementById('password');
+  document.getElementById('eye-btn').addEventListener('click', function() {
+    const show = pwdEl.type === 'password';
+    pwdEl.type = show ? 'text' : 'password';
+    this.textContent = show ? '🙈' : '👁️';
+  });
+
+  /* ── SIGNUP LOGIC ── */
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    document.getElementById('error-text').textContent = msg;
+    el.classList.add('show');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.getElementById('submit-btn').addEventListener('click', function() {
+    const name     = document.getElementById('name').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const terms    = document.getElementById('terms').checked;
+    const warehouse= document.getElementById('warehouse').value.trim();
+    const company  = document.getElementById('company').value.trim();
+
+    document.getElementById('error-msg').classList.remove('show');
+    document.querySelectorAll('.form-control').forEach(i => i.classList.remove('error'));
+
+    if (!name)     { showError('Please enter your full name.'); return; }
+    if (!email)    { showError('Please enter your email address.'); return; }
+    if (!email.includes('@')) { showError('Please enter a valid email address.'); return; }
+    if (password.length < 6) { showError('Password must be at least 6 characters.'); return; }
+    if (!terms)    { showError('Please agree to the Terms of Service to continue.'); return; }
+
+    // Check for existing email
+    const existing = JSON.parse(localStorage.getItem('sf_users') || '[]');
+    const demo = ['manager@demo.com','client@demo.com','manager2@demo.com'];
+    if (demo.includes(email) || existing.find(u => u.email === email)) {
+      showError('This email is already registered. Try signing in instead.'); return;
+    }
+
+    this.classList.add('loading');
+    this.disabled = true;
+
+    setTimeout(() => {
+      const newUser = {
+        id: 'u_' + Math.random().toString(36).slice(2, 9),
+        name, email, password,
+        role: selectedRole,
+        warehouseName:     selectedRole === 'manager'     ? (warehouse || 'My Warehouse') : undefined,
+        companyName:       selectedRole === 'stakeholder' ? (company   || 'My Company')   : undefined,
+        warehouseId:       selectedRole === 'manager'     ? 'w1' : undefined,
+        linkedWarehouses:  selectedRole === 'stakeholder' ? ['w1','w2'] : undefined,
+      };
+      existing.push(newUser);
+      localStorage.setItem('sf_users', JSON.stringify(existing));
+      localStorage.setItem('sf_session', JSON.stringify(newUser));
+
+      // Success animation
+      this.innerHTML = '<span style="font-size:18px;">🎉</span> <span>Account Created!</span>';
+      this.style.background = 'linear-gradient(135deg, var(--success), #059669)';
+
+      setTimeout(() => {
+        window.location.href = selectedRole === 'manager' ? 'manager-dashboard.html' : 'stakeholder-dashboard.html';
+      }, 800);
+    }, 1000);
+  });
+
+  /* ── STAGGER ENTRANCE ── */
+  document.querySelectorAll('.form-group, .role-selector, .terms-wrap, .submit-btn, .switch-link').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity 0.5s var(--ease-out) ${i * 70}ms, transform 0.5s var(--ease-out) ${i * 70}ms`;
+    setTimeout(() => { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }, 80 + i * 70);
+  });
+
+  /* ── ENTER KEY SUPPORT ── */
+  document.querySelectorAll('.form-control').forEach(input => {
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('submit-btn').click(); });
+  });
+</script>
+</body>
+</html>
